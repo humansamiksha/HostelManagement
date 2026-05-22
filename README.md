@@ -21,13 +21,13 @@ A full-stack Smart Hostel Management System built with Express.js, MySQL, and Va
 
 ```mermaid
 flowchart TD
-    subgraph Frontend [Frontend (Client)]
+    subgraph Frontend ["Frontend (Client)"]
         UI[Glassmorphism UI]
         JS[Vanilla JS Logic]
         UI <--> JS
     end
 
-    subgraph Backend [Backend (Express.js)]
+    subgraph Backend ["Backend (Express.js)"]
         API[API Endpoints]
         Auth[Authentication]
         Controllers[Business Logic Controllers]
@@ -35,8 +35,8 @@ flowchart TD
         API --> Controllers
     end
 
-    subgraph Database [Database (MySQL)]
-        DB[(Hostel Management DB)]
+    subgraph Database ["Database (MySQL)"]
+        DB[("Hostel Management DB")]
         Users[Users Table]
         Students[Students Table]
         Rooms[Rooms Table]
