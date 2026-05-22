@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - Smart Hostel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="glass-panel login-box" style="max-width: 500px;">
+            <div class="header" style="margin-bottom: 25px;">
+                <h1 style="font-size: 2rem;">Create Account</h1>
+                <p>Register as a new student</p>
+            </div>
+            <form id="registerForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="input-group" style="margin-bottom: 15px;">
+                        <label>First Name</label>
+                        <input type="text" id="regFirstName" required placeholder="John">
+                    </div>
+                    <div class="input-group" style="margin-bottom: 15px;">
+                        <label>Last Name</label>
+                        <input type="text" id="regLastName" required placeholder="Doe">
+                    </div>
+                </div>
+                
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label>Email Address</label>
+                    <input type="email" id="regEmail" required placeholder="john@example.com">
+                </div>
+                
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label>Phone Number</label>
+                    <input type="text" id="regPhone" required placeholder="e.g. 9876543210">
+                </div>
+
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label>Choose Username</label>
+                    <input type="text" id="regUsername" required placeholder="student123">
+                </div>
+                
+                <div class="input-group" style="margin-bottom: 25px;">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" required placeholder="Strong password">
+                </div>
+
+                <button type="submit" class="btn-primary" id="regSubmitBtn">Register</button>
+                <p id="regMessage" class="error-msg"></p>
+                
+                <div style="text-align: center; margin-top: 15px;">
+                    <p style="color: var(--text-secondary); font-size: 0.95rem;">Already have an account? <a href="index.html" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Login here</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('regSubmitBtn');
+            const msg = document.getElementById('regMessage');
+            
+            const payload = {
+                first_name: document.getElementById('regFirstName').value,
+                last_name: document.getElementById('regLastName').value,
+                email: document.getElementById('regEmail').value,
+                phone: document.getElementById('regPhone').value,
+                username: document.getElementById('regUsername').value,
+                password: document.getElementById('regPassword').value,
+            };
+
+            try {
+                btn.textContent = 'Registering...';
+                btn.disabled = true;
+                
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    msg.style.color = 'var(--success-color)';
+                    msg.textContent = data.message;
+                    document.getElementById('registerForm').reset();
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    msg.style.color = 'var(--danger-color)';
+                    msg.textContent = data.message;
+                }
+            } catch (error) {
+                console.error(error);
+                msg.style.color = 'var(--danger-color)';
+                msg.textContent = 'Failed to connect to the server.';
+            } finally {
+                btn.textContent = 'Register';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

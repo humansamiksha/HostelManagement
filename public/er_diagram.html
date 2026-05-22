@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ER Diagram - Smart Hostel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f8fafc;
+        }
+        .controls {
+            margin-bottom: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #006400;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn:hover { background-color: #004d00; }
+        
+        .diagram-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 1000px;
+            text-align: center;
+        }
+
+        /* Hide button when printing to PDF */
+        @media print {
+            body { background: white; padding: 0; }
+            .controls { display: none; }
+            .diagram-container { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <button class="btn" onclick="window.print()">Save as PDF</button>
+    </div>
+
+    <div class="diagram-container">
+        <h2>Entity-Relationship Diagram</h2>
+        <div class="mermaid">
+            graph TD
+            %% Styling to match the provided green image style
+            classDef entity fill:#ffffff,stroke:#006400,stroke-width:2px,color:#006400,font-weight:bold;
+            classDef attribute fill:#ffffff,stroke:#006400,stroke-width:1px,color:#006400;
+            classDef relationship fill:#ffffff,stroke:#006400,stroke-width:1px,color:#006400;
+
+            %% Entities (Rectangles)
+            S[STUDENTS]:::entity
+            U[USERS]:::entity
+            R[ROOMS]:::entity
+            C[COMPLAINTS]:::entity
+            L[LEAVE_REQUESTS]:::entity
+
+            %% Relationships (Diamonds)
+            HasAcc{Has Account}:::relationship
+            Alloc{Allocated To}:::relationship
+            Raise{Raises}:::relationship
+            App{Applies For}:::relationship
+
+            %% Connections between Entities
+            U --- HasAcc --- S
+            S --- Alloc --- R
+            S --- Raise --- C
+            S --- App --- L
+
+            %% USER Attributes (Ovals)
+            U --- u1([<u>user_id</u>]):::attribute
+            U --- u2([username]):::attribute
+            U --- u3([password]):::attribute
+            U --- u4([role]):::attribute
+
+            %% STUDENT Attributes (Ovals)
+            S --- s1([<u>student_id</u>]):::attribute
+            S --- s2([name]):::attribute
+            S --- s3([email]):::attribute
+            S --- s4([phone]):::attribute
+
+            %% ROOM Attributes (Ovals)
+            R --- r1([<u>room_id</u>]):::attribute
+            R --- r2([room_number]):::attribute
+            R --- r3([capacity]):::attribute
+            R --- r4([type]):::attribute
+
+            %% COMPLAINT Attributes (Ovals)
+            C --- c1([<u>complaint_id</u>]):::attribute
+            C --- c2([issue_type]):::attribute
+            C --- c3([description]):::attribute
+            C --- c4([status]):::attribute
+
+            %% LEAVE Attributes (Ovals)
+            L --- l1([<u>leave_id</u>]):::attribute
+            L --- l2([dates]):::attribute
+            L --- l3([reason]):::attribute
+            L --- l4([status]):::attribute
+        </div>
+    </div>
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+</body>
+</html>

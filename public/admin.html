@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Hostel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Top Bar -->
+        <div class="top-bar glass-panel" style="padding: 20px;">
+            <div class="header" style="margin-bottom: 0; text-align: left;">
+                <h1 style="font-size: 1.8rem; margin: 0;">Admin Dashboard</h1>
+            </div>
+            <div class="nav-buttons">
+                <button id="logoutBtn">Logout</button>
+            </div>
+        </div>
+
+        <!-- Grid Cards -->
+        <div class="grid-cards">
+            <!-- Add Room Card -->
+            <div class="card glass-panel">
+                <h2>Add New Room</h2>
+                <form id="addRoomForm">
+                    <div class="input-group">
+                        <label>Room Number</label>
+                        <input type="text" id="roomNumber" required placeholder="e.g. A-101">
+                    </div>
+                    <div class="input-group">
+                        <label>Capacity</label>
+                        <input type="number" id="roomCapacity" required min="1" max="5">
+                    </div>
+                    <div class="input-group">
+                        <label>Type</label>
+                        <select id="roomType">
+                            <option value="Non-AC">Non-AC</option>
+                            <option value="AC">AC</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Add Room</button>
+                    <p id="roomMsg" class="error-msg" style="color:var(--success-color);"></p>
+                </form>
+            </div>
+
+            <!-- Allocate Student Card -->
+            <div class="card glass-panel">
+                <h2>Allocate Room</h2>
+                <form id="allocateForm">
+                    <div class="input-group">
+                        <label>Student ID</label>
+                        <input type="number" id="allocStudentId" required placeholder="Enter Student ID">
+                    </div>
+                    <div class="input-group">
+                        <label>Room ID</label>
+                        <input type="number" id="allocRoomId" required placeholder="Enter Room ID">
+                    </div>
+                    <button type="submit" class="btn-primary">Allocate</button>
+                    <p id="allocMsg" class="error-msg" style="color:var(--success-color);"></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Rooms List -->
+        <div class="glass-panel">
+            <h2>Rooms Availability</h2>
+            <div style="overflow-x: auto;">
+                <table id="roomsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Room No</th>
+                            <th>Capacity</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows will be injected here by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Students List -->
+        <div class="glass-panel">
+            <h2>Registered Students</h2>
+            <div style="overflow-x: auto;">
+                <table id="studentsTable">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Allocated Room</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows will be injected here by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Complaints List -->
+        <div class="glass-panel" style="margin-top: 30px;">
+            <h2>Student Complaints</h2>
+            <div style="overflow-x: auto;">
+                <table id="complaintsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Room</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows will be injected here by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Leaves List -->
+        <div class="glass-panel" style="margin-top: 30px;">
+            <h2>Leave / Outing Requests</h2>
+            <div style="overflow-x: auto;">
+                <table id="leavesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows will be injected here by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Admin specific logic
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('role') !== 'admin') {
+                window.location.href = 'index.html';
+            }
+
+            // Fetch Rooms
+            async function fetchRooms() {
+                try {
+                    const res = await fetch('/api/admin/rooms');
+                    const rooms = await res.json();
+                    const tbody = document.querySelector('#roomsTable tbody');
+                    tbody.innerHTML = '';
+                    
+                    rooms.forEach(room => {
+                        const tr = document.createElement('tr');
+                        const statusClass = room.status === 'Available' ? 'available' : 'full';
+                        tr.innerHTML = `
+                            <td>${room.room_id}</td>
+                            <td>${room.room_number}</td>
+                            <td>${room.capacity}</td>
+                            <td>${room.type}</td>
+                            <td><span class="badge ${statusClass}">${room.status}</span></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } catch(e) { console.error(e); }
+            }
+
+            // Fetch Students
+            async function fetchStudents() {
+                try {
+                    const res = await fetch('/api/admin/students');
+                    const students = await res.json();
+                    const tbody = document.querySelector('#studentsTable tbody');
+                    tbody.innerHTML = '';
+                    
+                    students.forEach(student => {
+                        const tr = document.createElement('tr');
+                        const roomBadge = student.room_number 
+                            ? `<span class="badge full" style="background:var(--primary-color); color:white;">${student.room_number}</span>` 
+                            : `<span class="badge available" style="background:#f1f5f9; color:var(--text-secondary);">Not Allocated</span>`;
+                        tr.innerHTML = `
+                            <td><strong style="color:var(--primary-color);">#${student.student_id}</strong></td>
+                            <td>${student.first_name} ${student.last_name}</td>
+                            <td>${student.email}</td>
+                            <td>${student.phone}</td>
+                            <td>${roomBadge}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } catch(e) { console.error(e); }
+            }
+
+            // Fetch Complaints
+            async function fetchComplaints() {
+                try {
+                    const res = await fetch('/api/admin/complaints');
+                    const complaints = await res.json();
+                    const tbody = document.querySelector('#complaintsTable tbody');
+                    tbody.innerHTML = '';
+                    
+                    complaints.forEach(c => {
+                        const tr = document.createElement('tr');
+                        const statusBadge = c.status === 'Pending' ? `<span class="badge full" style="background:#fef08a; color:#854d0e;">Pending</span>` : `<span class="badge available">${c.status}</span>`;
+                        const actionBtn = c.status === 'Pending' 
+                            ? `<button onclick="resolveComplaint(${c.complaint_id})" style="padding: 4px 8px; background: var(--success-color); color: white; border: none; border-radius: 5px; cursor: pointer;">Resolve</button>` 
+                            : '-';
+                        tr.innerHTML = `
+                            <td>${c.complaint_id}</td>
+                            <td>${c.first_name} ${c.last_name}</td>
+                            <td>${c.room_number || 'N/A'}</td>
+                            <td>${c.issue_type}</td>
+                            <td>${c.description}</td>
+                            <td>${statusBadge}</td>
+                            <td>${actionBtn}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } catch(e) { console.error(e); }
+            }
+
+            // Fetch Leaves
+            async function fetchLeaves() {
+                try {
+                    const res = await fetch('/api/admin/leaves');
+                    const leaves = await res.json();
+                    const tbody = document.querySelector('#leavesTable tbody');
+                    tbody.innerHTML = '';
+                    
+                    leaves.forEach(l => {
+                        const tr = document.createElement('tr');
+                        const statusBadge = l.status === 'Pending' ? `<span class="badge full" style="background:#fef08a; color:#854d0e;">Pending</span>` : `<span class="badge available">${l.status}</span>`;
+                        const actionBtns = l.status === 'Pending' 
+                            ? `<button onclick="updateLeave(${l.leave_id}, 'Approved')" style="padding: 4px 8px; background: var(--success-color); color: white; border: none; border-radius: 5px; cursor: pointer; margin-right: 5px;">Approve</button>
+                               <button onclick="updateLeave(${l.leave_id}, 'Rejected')" style="padding: 4px 8px; background: var(--danger-color); color: white; border: none; border-radius: 5px; cursor: pointer;">Reject</button>` 
+                            : '-';
+                        tr.innerHTML = `
+                            <td>${l.leave_id}</td>
+                            <td>${l.first_name} ${l.last_name}</td>
+                            <td>${new Date(l.from_date).toLocaleDateString()}</td>
+                            <td>${new Date(l.to_date).toLocaleDateString()}</td>
+                            <td>${l.reason}</td>
+                            <td>${statusBadge}</td>
+                            <td>${actionBtns}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } catch(e) { console.error(e); }
+            }
+
+            // Add Room
+            const addRoomForm = document.getElementById('addRoomForm');
+            addRoomForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const num = document.getElementById('roomNumber').value;
+                const cap = document.getElementById('roomCapacity').value;
+                const type = document.getElementById('roomType').value;
+                
+                try {
+                    const res = await fetch('/api/admin/rooms', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({room_number: num, capacity: cap, type: type})
+                    });
+                    const data = await res.json();
+                    document.getElementById('roomMsg').textContent = data.message;
+                    addRoomForm.reset();
+                    fetchRooms();
+                } catch(e) { console.error(e); }
+            });
+
+            // Allocate Room
+            const allocForm = document.getElementById('allocateForm');
+            allocForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const sId = document.getElementById('allocStudentId').value;
+                const rId = document.getElementById('allocRoomId').value;
+                
+                try {
+                    const res = await fetch('/api/admin/allocate', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({student_id: sId, room_id: rId})
+                    });
+                    const data = await res.json();
+                    document.getElementById('allocMsg').textContent = data.message;
+                    allocForm.reset();
+                    fetchRooms();
+                    fetchStudents();
+                } catch(e) { console.error(e); }
+            });
+
+            fetchRooms();
+            fetchStudents();
+            fetchComplaints();
+            fetchLeaves();
+
+            // Expose these to global window object so inline onclick works
+            window.resolveComplaint = async function(id) {
+                if(!confirm('Mark complaint as resolved?')) return;
+                try {
+                    await fetch('/api/admin/complaint/resolve', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ complaint_id: id })
+                    });
+                    fetchComplaints();
+                } catch(e) { console.error(e); }
+            };
+
+            window.updateLeave = async function(id, status) {
+                if(!confirm(`Mark leave as ${status}?`)) return;
+                try {
+                    await fetch('/api/admin/leave/status', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ leave_id: id, status: status })
+                    });
+                    fetchLeaves();
+                } catch(e) { console.error(e); }
+            };
+        });
+    </script>
+</body>
+</html>

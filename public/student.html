@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Smart Hostel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1" style="background: var(--accent-color);"></div>
+        <div class="shape shape-2" style="background: var(--success-color);"></div>
+        <div class="shape shape-3" style="background: var(--primary-color);"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Top Bar -->
+        <div class="top-bar glass-panel" style="padding: 20px;">
+            <div class="header" style="margin-bottom: 0; text-align: left;">
+                <h1 style="font-size: 1.8rem; margin: 0;">Student Portal</h1>
+            </div>
+            <div class="nav-buttons">
+                <button id="logoutBtn">Logout</button>
+            </div>
+        </div>
+
+        <div class="grid-cards">
+            <!-- Profile Details -->
+            <div class="card glass-panel" style="grid-column: span 2;">
+                <h2>My Details</h2>
+                <div id="studentDetails" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+
+            <!-- Raise Complaint -->
+            <div class="card glass-panel">
+                <h2>Raise a Complaint</h2>
+                <form id="complaintForm">
+                    <div class="input-group">
+                        <label>Issue Type</label>
+                        <select id="issueType">
+                            <option value="Plumbing">Plumbing</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Cleaning">Cleaning</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Description</label>
+                        <textarea id="complaintDesc" rows="3" required placeholder="Describe your issue..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Submit Complaint</button>
+                </form>
+            </div>
+            
+            <!-- Leave Request -->
+            <div class="card glass-panel">
+                <h2>Request Leave / Outing</h2>
+                <form id="leaveForm">
+                    <div class="input-group">
+                        <label>From Date</label>
+                        <input type="date" id="fromDate" required>
+                    </div>
+                    <div class="input-group">
+                        <label>To Date</label>
+                        <input type="date" id="toDate" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Reason</label>
+                        <textarea id="leaveReason" rows="2" required placeholder="Why do you need leave?"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, var(--accent-color), #d946ef);">Submit Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('role') !== 'student') {
+                window.location.href = 'index.html';
+            }
+
+            const userId = localStorage.getItem('user_id');
+
+            // Fetch Student Details
+            async function fetchDetails() {
+                try {
+                    const res = await fetch(`/api/student/${userId}`);
+                    const data = await res.json();
+                    
+                    const detailsDiv = document.getElementById('studentDetails');
+                    if (data.student_id) {
+                        detailsDiv.innerHTML = `
+                            <div>
+                                <p style="color:var(--text-secondary); margin-bottom:5px;">Name</p>
+                                <p style="font-size:1.2rem; font-weight:600;">${data.first_name} ${data.last_name}</p>
+                            </div>
+                            <div>
+                                <p style="color:var(--text-secondary); margin-bottom:5px;">Room Number</p>
+                                <p style="font-size:1.2rem; font-weight:600; color:var(--primary-color);">${data.room_number || 'Not Allocated'}</p>
+                            </div>
+                            <div>
+                                <p style="color:var(--text-secondary); margin-bottom:5px;">Email</p>
+                                <p>${data.email}</p>
+                            </div>
+                            <div>
+                                <p style="color:var(--text-secondary); margin-bottom:5px;">Phone</p>
+                                <p>${data.phone}</p>
+                            </div>
+                        `;
+                    } else {
+                        detailsDiv.innerHTML = `<p>Profile incomplete. Please contact admin.</p>`;
+                    }
+                } catch(e) { console.error(e); }
+            }
+
+            fetchDetails();
+
+            // Complaint Submission
+            document.getElementById('complaintForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const issue_type = document.getElementById('issueType').value;
+                const description = document.getElementById('complaintDesc').value;
+                
+                try {
+                    const res = await fetch('/api/student/complaint', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ user_id: userId, issue_type, description })
+                    });
+                    const data = await res.json();
+                    alert(data.message);
+                    e.target.reset();
+                } catch(e) { console.error(e); }
+            });
+
+            // Leave Submission
+            document.getElementById('leaveForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const from_date = document.getElementById('fromDate').value;
+                const to_date = document.getElementById('toDate').value;
+                const reason = document.getElementById('leaveReason').value;
+                
+                try {
+                    const res = await fetch('/api/student/leave', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ user_id: userId, from_date, to_date, reason })
+                    });
+                    const data = await res.json();
+                    alert(data.message);
+                    e.target.reset();
+                } catch(e) { console.error(e); }
+            });
+        });
+    </script>
+</body>
+</html>
